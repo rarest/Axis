@@ -1,0 +1,43 @@
+# Environment - NEVER commit real API keys
+.env
+.env.local
+.env.*.local
+
+# Data directory - contains ChromaDB and user data
+data/
+*.db
+*.sqlite
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.venv/
+
+# Pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Logs
+*.log
+logs/
+
+# Build
+dist/
+build/
+*.egg-info/
+
+# ClawHub local state (installed skill metadata)
+.clawhub/

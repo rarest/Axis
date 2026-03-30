@@ -1,0 +1,47 @@
+# Axis Docker Compose - 本地开发/生产部署
+
+services:
+  axis:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: axis-ai
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      # 持久化数据
+      - ./data:/app/data
+      # 日志
+      - ./logs:/app/logs
+      # .env 配置（需要提前创建）
+      - ./.env:/app/.env:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+      - TZ=Asia/Shanghai
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # 可选：Ollama 向量服务（本地 Embedding）
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   container_name: axis-ollama
+  #   restart: unless-stopped
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama_data:/root/.ollama
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - driver: nvidia
+  #             count: all
+  #             capabilities: [gpu]
+
+# volumes:
+#   ollama_data:

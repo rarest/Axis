@@ -1,0 +1,20 @@
+# Image Generation Prompt
+
+## User Request
+一只中华田园犬在落日下的照片
+
+## English Prompt (for image generation API)
+A Chinese田园犬 (Chinese rural dog, similar to Shiba Inu appearance) standing in a sunset golden hour landscape, warm orange sky, silhouette against the sun, pastoral countryside setting, photorealistic, high quality
+
+## Technical Notes
+- Phase 1: image_generator skill is a mock
+- To enable real generation, connect to:
+  1. OpenAI DALL-E API
+  2. Stable Diffusion API
+  3. Midjourney API
+  4. Hugging Face Inference API (free tier available)
+
+## Suggested Next Steps
+1. Get an image generation API key (DALL-E / Stable Diffusion)
+2. Update `src/core/skill/multimodal_skills.py`
+3. Implement actual API call in `ImageGeneratorSkill.execute()`

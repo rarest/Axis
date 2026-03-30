@@ -1,0 +1,245 @@
+{
+  "app": {
+    "name": "Axis",
+    "version": "1.0.0",
+    "storage_path": "./data"
+  },
+  
+  "models": {
+    "current": "MiniMax-M2.7",
+    "providers": {
+      "openai": {
+        "enabled": true,
+        "api_key_env": "OPENAI_API_KEY",
+        "base_url": "https://api.openai.com/v1",
+        "models": {
+          "gpt-4o": {
+            "display_name": "GPT-4o",
+            "max_tokens": 128000,
+            "supports_vision": true,
+            "supports_function_call": true,
+            "cost_per_1k_input": 0.005,
+            "cost_per_1k_output": 0.015
+          },
+          "gpt-4-turbo": {
+            "display_name": "GPT-4 Turbo",
+            "max_tokens": 128000,
+            "supports_vision": true,
+            "supports_function_call": true,
+            "cost_per_1k_input": 0.01,
+            "cost_per_1k_output": 0.03
+          },
+          "gpt-3.5-turbo": {
+            "display_name": "GPT-3.5 Turbo",
+            "max_tokens": 16385,
+            "supports_vision": false,
+            "supports_function_call": true,
+            "cost_per_1k_input": 0.0005,
+            "cost_per_1k_output": 0.0015
+          }
+        }
+      },
+      
+      "anthropic": {
+        "enabled": true,
+        "api_key_env": "ANTHROPIC_API_KEY",
+        "base_url": "https://api.anthropic.com",
+        "models": {
+          "claude-3.5-sonnet": {
+            "display_name": "Claude 3.5 Sonnet",
+            "max_tokens": 200000,
+            "supports_vision": true,
+            "supports_function_call": false,
+            "cost_per_1k_input": 0.003,
+            "cost_per_1k_output": 0.015
+          },
+          "claude-3-opus": {
+            "display_name": "Claude 3 Opus",
+            "max_tokens": 200000,
+            "supports_vision": true,
+            "supports_function_call": false,
+            "cost_per_1k_input": 0.015,
+            "cost_per_1k_output": 0.075
+          },
+          "claude-3-haiku": {
+            "display_name": "Claude 3 Haiku",
+            "max_tokens": 200000,
+            "supports_vision": true,
+            "supports_function_call": false,
+            "cost_per_1k_input": 0.00025,
+            "cost_per_1k_output": 0.00125
+          }
+        }
+      },
+      
+      "minimax": {
+        "enabled": true,
+        "api_key_env": "MINIMAX_API_KEY",
+        "base_url": "https://api.minimaxi.com/anthropic/v1",
+        "models": {
+          "MiniMax-M2.7": {
+            "display_name": "MiniMax M2.7",
+            "max_tokens": 8192,
+            "supports_vision": false,
+            "supports_function_call": false,
+            "cost_per_1k_input": 0,
+            "cost_per_1k_output": 0,
+            "free": true
+          }
+        }
+      },
+      
+      "local": {
+        "enabled": true,
+        "api_key_env": "",
+        "base_url": "http://localhost:11434/v1",
+        "models": {
+          "llama3.1": {
+            "display_name": "Llama 3.1",
+            "max_tokens": 8192,
+            "supports_vision": false,
+            "supports_function_call": true,
+            "cost_per_1k_input": 0,
+            "cost_per_1k_output": 0,
+            "free": true,
+            "local_endpoint": "http://localhost:11434"
+          },
+          "qwen2.5": {
+            "display_name": "Qwen 2.5",
+            "max_tokens": 8192,
+            "supports_vision": false,
+            "supports_function_call": true,
+            "cost_per_1k_input": 0,
+            "cost_per_1k_output": 0,
+            "free": true,
+            "local_endpoint": "http://localhost:11434"
+          },
+          "codellama": {
+            "display_name": "Code Llama",
+            "max_tokens": 8192,
+            "supports_vision": false,
+            "supports_function_call": true,
+            "cost_per_1k_input": 0,
+            "cost_per_1k_output": 0,
+            "free": true,
+            "local_endpoint": "http://localhost:11434"
+          }
+        }
+      }
+    }
+  },
+  
+  "search": {
+    "current": "tavily",
+    "providers": {
+      "tavily": {
+        "enabled": true,
+        "api_key_env": "TAVILY_API_KEY",
+        "base_url": "https://api.tavily.com/search",
+        "display_name": "Tavily AI Search",
+        "supports_news": true,
+        "supports_images": false,
+        "supports_answers": true,
+        "rate_limit": "1000/month"
+      },
+      
+      "exa": {
+        "enabled": false,
+        "api_key_env": "EXA_API_KEY",
+        "base_url": "https://api.exa.ai/search",
+        "display_name": "Exa Search",
+        "supports_news": true,
+        "supports_images": false,
+        "supports_answers": true,
+        "rate_limit": "1000/month"
+      },
+      
+      "ddgs": {
+        "enabled": false,
+        "api_key_env": "",
+        "base_url": "https://duckduckgo.com",
+        "display_name": "DuckDuckGo (Free)",
+        "supports_news": true,
+        "supports_images": false,
+        "supports_answers": false,
+        "rate_limit": "Unlimited",
+        "free": true
+      },
+      
+      "google": {
+        "enabled": false,
+        "api_key_env": "GOOGLE_API_KEY",
+        "base_url": "https://www.googleapis.com/customsearch/v1",
+        "display_name": "Google Search",
+        "supports_news": true,
+        "supports_images": true,
+        "supports_answers": false,
+        "cx": "YOUR_SEARCH_ENGINE_ID"
+      }
+    }
+  },
+  
+  "image_generation": {
+    "current": "minimax",
+    "providers": {
+      "minimax": {
+        "enabled": true,
+        "api_key_env": "MINIMAX_API_KEY",
+        "base_url": "https://api.minimax.io/v1/image_generation",
+        "display_name": "MiniMax Image-01",
+        "model": "image-01",
+        "default_size": "1024x1024",
+        "supports_sizes": ["512x512", "1024x1024", "1024x768", "1024x576"]
+      },
+      
+      "openai": {
+        "enabled": false,
+        "api_key_env": "OPENAI_API_KEY",
+        "base_url": "https://api.openai.com/v1",
+        "display_name": "DALL-E",
+        "model": "dall-e-3",
+        "default_size": "1024x1024",
+        "supports_sizes": ["1024x1024", "1792x1024", "1024x1792"]
+      },
+      
+      "local": {
+        "enabled": false,
+        "api_key_env": "",
+        "base_url": "http://localhost:7860/v1",
+        "display_name": "Stable Diffusion (Local)",
+        "model": "stable-diffusion",
+        "default_size": "512x512",
+        "supports_sizes": ["512x512", "768x768"]
+      }
+    }
+  },
+  
+  "skills": {
+    "web_search": {
+      "provider": "tavily",
+      "default_max_results": 5,
+      "default_search_depth": "basic"
+    },
+    "code_executor": {
+      "timeout_seconds": 30,
+      "allowed_languages": ["python", "javascript", "bash"]
+    },
+    "calendar": {
+      "provider": "mock",
+      "integration": null
+    },
+    "email": {
+      "provider": "mock",
+      "smtp_host": "",
+      "smtp_port": 587
+    }
+  },
+  
+  "runtime": {
+    "default_language": "zh",
+    "timezone": "Asia/Shanghai",
+    "log_level": "INFO",
+    "max_retries": 3,
+    "timeout_seconds": 30
+  }
+}

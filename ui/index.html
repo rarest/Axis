@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Axis - AI Coding Agent</title>
+  <style>
+    :root {
+      --bg-primary: #0d1117;
+      --bg-secondary: #161b22;
+      --bg-tertiary: #21262d;
+      --border: #30363d;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --text-muted: #6e7681;
+      --accent: #58a6ff;
+      --accent-dim: #1f6feb;
+      --success: #3fb950;
+      --warning: #d29922;
+      --error: #f85149;
+      --purple: #a371f7;
+      --cyan: #39d0d6;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ===== Header ===== */
+    .header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .header-status {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+    .status-dot.connected { background: var(--success); }
+    .status-dot.error { background: var(--error); }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-icon {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      width: 32px; height: 32px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      transition: all 0.15s;
+    }
+    .btn-icon:hover { background: var(--border); color: var(--text-primary); }
+
+    /* ===== Layout ===== */
+    .main {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* ===== Sidebar ===== */
+    .sidebar {
+      width: 220px;
+      background: var(--bg-secondary);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .sidebar-section {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-title {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+    .sidebar-item:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+    .sidebar-item.active { background: var(--accent-dim); color: var(--text-primary); }
+
+    .sidebar-item .icon { font-size: 14px; }
+    .sidebar-item .count {
+      margin-left: auto;
+      font-size: 10px;
+      background: var(--bg-tertiary);
+      padding: 2px 6px;
+      border-radius: 10px;
+      color: var(--text-muted);
+    }
+
+    /* ===== Chat Area ===== */
+    .chat-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .message {
+      display: flex;
+      gap: 12px;
+      max-width: 85%;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; } }
+
+    .message.user { align-self: flex-end; flex-direction: row-reverse; }
+    .message.assistant { align-self: flex-start; }
+
+    .avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .message.user .avatar { background: var(--accent-dim); }
+    .message.assistant .avatar { background: var(--purple); }
+
+    .message-content {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .message.user .message-content {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+    }
+
+    /* ===== Intent Tag ===== */
+    .intent-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .intent-tag.type-search { background: #1f6feb22; color: var(--accent); border: 1px solid #1f6feb44; }
+    .intent-tag.type-calendar { background: #3fb95022; color: var(--success); border: 1px solid #3fb95044; }
+    .intent-tag.type-code { background: #a371f722; color: var(--purple); border: 1px solid #a371f744; }
+    .intent-tag.type-file_op { background: #d2992222; color: var(--warning); border: 1px solid #d2992244; }
+    .intent-tag.type-image_gen { background: #39d0d622; color: var(--cyan); border: 1px solid #39d0d644; }
+    .intent-tag.type-general { background: #6e768122; color: var(--text-muted); border: 1px solid #6e768144; }
+    .intent-tag.type-email { background: #f8514922; color: var(--error); border: 1px solid #f8514944; }
+
+    /* ===== Skill Flow ===== */
+    .skill-flow {
+      margin-top: 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .skill-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-primary);
+    }
+    .skill-step:last-child { border-bottom: none; }
+
+    .skill-step-dot {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+    .skill-step-dot.pending { background: var(--bg-tertiary); color: var(--text-muted); }
+    .skill-step-dot.running { background: var(--accent-dim); color: white; animation: pulse 1s infinite; }
+    .skill-step-dot.done { background: var(--success); color: white; }
+    .skill-step-dot.failed { background: var(--error); color: white; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+    .skill-step-name {
+      flex: 1;
+      color: var(--text-secondary);
+    }
+    .skill-step-time {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-family: monospace;
+    }
+
+    /* ===== Code Block ===== */
+    .code-block {
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      background: var(--bg-tertiary);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .code-header .lang {
+      margin-left: auto;
+      text-transform: uppercase;
+      font-size: 10px;
+    }
+    .code-block pre {
+      padding: 12px;
+      font-family: 'Fira Code', 'Cascadia Code', Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-x: auto;
+      max-height: 300px;
+      color: var(--text-primary);
+    }
+
+    /* ===== Input Area ===== */
+    .input-area {
+      padding: 12px 20px 16px;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .input-box {
+      flex: 1;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: inherit;
+      resize: none;
+      outline: none;
+      transition: border-color 0.15s;
+      min-height: 44px;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+    .input-box:focus { border-color: var(--accent); }
+    .input-box::placeholder { color: var(--text-muted); }
+
+    .btn-send {
+      width: 44px; height: 44px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+    .btn-send:hover:not(:disabled) { background: var(--accent); }
+    .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .input-hints {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hint-chip {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.1s;
+    }
+    .hint-chip:hover { border-color: var(--accent); color: var(--text-secondary); }
+
+    /* ===== Welcome Screen ===== */
+    .welcome {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      text-align: center;
+    }
+    .welcome-icon { font-size: 48px; margin-bottom: 16px; }
+    .welcome-title { font-size: 24px; font-weight: 600; margin-bottom: 8px; }
+    .welcome-sub { color: var(--text-secondary); font-size: 14px; margin-bottom: 32px; max-width: 400px; }
+    .welcome-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    .welcome-btn {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .welcome-btn:hover { border-color: var(--accent); background: var(--bg-tertiary); }
+
+    /* ===== Scrollbar ===== */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="logo">Axis <span class="logo-sub">AI Coding Agent</span></div>
+  <div class="header-status">
+    <div class="status-dot" id="statusDot"></div>
+    <span id="statusText">Connecting...</span>
+  </div>
+  <div class="header-actions">
+    <button class="btn-icon" onclick="clearChat()" title="清空对话">&#128465;</button>
+    <button class="btn-icon" onclick="clearMemory()" title="清空记忆">&#128194;</button>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title">快捷指令</div>
+      <div class="sidebar-item" onclick="sendHint('分析 E:\\Axis\\src\\core 目录的代码结构')">
+        <span class="icon">&#128196;</span> 分析目录结构
+      </div>
+      <div class="sidebar-item" onclick="sendHint('搜索 Axis 项目中关于 ChromaDB 的代码')">
+        <span class="icon">&#128269;</span> 搜索代码
+      </div>
+      <div class="sidebar-item" onclick="sendHint('帮我写一个快速排序的 Python 代码')">
+        <span class="icon">&#128187;</span> 写代码
+      </div>
+      <div class="sidebar-item" onclick="sendHint('飞书日历最近有什么会议')">
+        <span class="icon">&#128197;</span> 查询日历
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title">Skills</div>
+      <div class="sidebar-item" onclick="sendHint('搜索最新的 AI Agent 研究进展')">
+        <span class="icon">&#128269;</span> web_search
+      </div>
+      <div class="sidebar-item" onclick="sendHint('帮我生成一张赛博朋克风格的图片')">
+        <span class="icon">&#127912;</span> image_generator
+      </div>
+      <div class="sidebar-item" onclick="sendHint('帮我分析 E:\Axis\src\core\planner 目录')">
+        <span class="icon">&#128193;</span> file_ops
+      </div>
+      <div class="sidebar-item" onclick="sendHint('给我讲讲 Axis 项目的架构')">
+        <span class="icon">&#128172;</span> memory
+      </div>
+    </div>
+    <div class="sidebar-section" style="flex:1; overflow-y:auto;">
+      <div class="sidebar-title">对话历史</div>
+      <div id="historyList">
+        <div style="font-size:12px; color:var(--text-muted); padding: 8px;">暂无历史记录</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Area -->
+  <div class="chat-area">
+    <div class="messages" id="messages">
+      <!-- Welcome -->
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">&#129504;</div>
+        <div class="welcome-title">Axis AI Coding Agent</div>
+        <div class="welcome-sub">你的智能编程助手，基于 ChromaDB + Ollama BGE-m3 向量检索，支持代码分析、Git 操作、日历管理等场景。</div>
+        <div class="welcome-actions">
+          <button class="welcome-btn" onclick="sendHint('分析 E:\\Axis\\src\\core 目录的代码结构')">&#128196; 分析目录</button>
+          <button class="welcome-btn" onclick="sendHint('搜索 Axis 中 ChromaDB 相关代码')">&#128269; 搜索代码</button>
+          <button class="welcome-btn" onclick="sendHint('帮我写一个快速排序')">&#128187; 写代码</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input -->
+    <div class="input-area">
+      <div class="input-row">
+        <textarea
+          class="input-box"
+          id="inputBox"
+          placeholder="输入你的问题，按 Enter 发送..."
+          rows="1"
+          onkeydown="handleKeyDown(event)"
+          oninput="autoResize(this)"
+        ></textarea>
+        <button class="btn-send" id="sendBtn" onclick="sendMessage()">&#10148;</button>
+      </div>
+      <div class="input-hints">
+        <span class="hint-chip" onclick="sendHint('分析 E:\\Axis\\src\\core\\planner')">目录分析</span>
+        <span class="hint-chip" onclick="sendHint('Git status')">Git 状态</span>
+        <span class="hint-chip" onclick="sendHint('Axis 项目架构是什么')">项目架构</span>
+        <span class="hint-chip" onclick="sendHint('飞书日历最近有什么会议')">日历查询</span>
+        <span class="hint-chip" onclick="sendHint('生成一张赛博朋克图片')">生成图片</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===== WebSocket Connection =====
+  let ws = null;
+  let wsConnected = false;
+  let messageQueue = [];
+
+  function connect() {
+    const wsUrl = `ws://${location.host}/ws/chat`;
+    ws = new WebSocket(wsUrl);
+
+    ws.onopen = () => {
+      setStatus('connected', 'Connected');
+      wsConnected = true;
+      // Flush queued messages
+      while (messageQueue.length > 0) {
+        ws.send(messageQueue.shift());
+      }
+    };
+
+    ws.onclose = () => {
+      setStatus('error', 'Disconnected');
+      wsConnected = false;
+      // Reconnect after 3s
+      setTimeout(connect, 3000);
+    };
+
+    ws.onerror = () => {
+      setStatus('error', 'Connection Error');
+    };
+
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      handleWSMessage(data);
+    };
+  }
+
+  function setStatus(state, text) {
+    const dot = document.getElementById('statusDot');
+    const txt = document.getElementById('statusText');
+    dot.className = 'status-dot ' + state;
+    txt.textContent = text;
+  }
+
+  // ===== Message Handling =====
+  function handleWSMessage(data) {
+    if (data.type === 'status_update') {
+      // Progress update during processing
+      updatePendingMessage(data);
+    } else if (data.status === 'completed') {
+      // Final result
+      finalizeMessage(data);
+    } else if (data.status === 'failed') {
+      // Error
+      showError(data.task_id || 'unknown', data.error || 'Unknown error');
+    } else if (data.type === 'chat') {
+      // Simple HTTP response
+      handleSimpleResponse(data);
+    }
+  }
+
+  let pendingMsgId = null;
+
+  function sendMessage() {
+    const input = document.getElementById('inputBox');
+    const text = input.value.trim();
+    if (!text) return;
+
+    // Hide welcome
+    document.getElementById('welcome').style.display = 'none';
+
+    // Add user message
+    addMessage('user', text);
+    input.value = '';
+    input.style.height = 'auto';
+
+    // Send via WebSocket
+    const payload = JSON.stringify({
+      type: 'chat',
+      message: text,
+      user_id: 'user038788'
+    });
+
+    if (wsConnected && ws.readyState === WebSocket.OPEN) {
+      ws.send(payload);
+      // Create pending assistant message
+      createPendingMessage(text);
+    } else {
+      // Fallback to HTTP
+      fetch('/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text })
+      })
+      .then(r => r.json())
+      .then(handleSimpleResponse)
+      .catch(err => addMessage('assistant', '连接失败: ' + err.message));
+    }
+  }
+
+  function createPendingMessage(userText) {
+    const messages = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = 'message assistant';
+    div.id = 'pending-msg';
+    div.innerHTML = `
+      <div class="avatar">&#129504;</div>
+      <div class="message-content">
+        <div class="intent-tag" id="intentTag" style="display:none"></div>
+        <div id="responseText"></div>
+        <div class="skill-flow" id="skillFlow" style="display:none"></div>
+      </div>
+    `;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+    pendingMsgId = Date.now().toString();
+  }
+
+  function updatePendingMessage(data) {
+    const msg = document.getElementById('pending-msg');
+    if (!msg) return;
+
+    const intentTag = document.getElementById('intentTag');
+    const textEl = document.getElementById('responseText');
+    const skillFlow = document.getElementById('skillFlow');
+
+    // Show stage info
+    const stageIcons = {
+      'understanding': '&#128269;',
+      'planning': '&#127912;',
+      'executing': '&#9889;',
+      'formatting': '&#9998;',
+      'done': '&#10004;'
+    };
+
+    if (data.intent) {
+      intentTag.style.display = 'inline-flex';
+      intentTag.className = `intent-tag type-${data.intent.type || 'general'}`;
+      intentTag.innerHTML = `${data.intent.type || 'general'} / ${data.intent.action || 'unknown'} <span style="opacity:0.6;margin-left:4px">${Math.round((data.intent.confidence || 0) * 100)}%</span>`;
+    }
+
+    // Show skill steps
+    if (data.stage) {
+      skillFlow.style.display = 'block';
+      const stages = ['understanding', 'planning', 'executing', 'formatting', 'done'];
+      const currentIdx = stages.indexOf(data.stage);
+      skillFlow.innerHTML = stages.map((s, i) => {
+        let cls = 'pending', icon = '&#9675;';
+        if (i < currentIdx) { cls = 'done'; icon = '&#10004;'; }
+        else if (i === currentIdx) { cls = 'running'; icon = '&#9895;'; }
+        return `<div class="skill-step">
+          <div class="skill-step-dot ${cls}">${icon}</div>
+          <div class="skill-step-name">${stageIcons[s] || ''} ${s}</div>
+          ${i === currentIdx ? `<div class="skill-step-time">${Math.round((data.progress || 0) * 100)}%</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    // Show current message
+    if (data.message) {
+      textEl.textContent = data.message;
+    }
+
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function finalizeMessage(data) {
+    const msg = document.getElementById('pending-msg');
+    if (!msg) return;
+
+    const textEl = document.getElementById('responseText');
+    const skillFlow = document.getElementById('skillFlow');
+    const result = data.result || {};
+
+    // Finalize skill flow
+    skillFlow.innerHTML = `
+      <div class="skill-step">
+        <div class="skill-step-dot done">&#10004;</div>
+        <div class="skill-step-name">&#10004; 处理完成</div>
+        <div class="skill-step-time">${data.steps_count || 0} steps</div>
+      </div>
+    `;
+
+    // Show response
+    if (result.response) {
+      textEl.textContent = result.response;
+    } else if (data.message) {
+      textEl.textContent = data.message;
+    } else {
+      textEl.textContent = '(无输出)';
+    }
+
+    // Update intent tag
+    if (result.intent_type) {
+      const intentTag = document.getElementById('intentTag');
+      intentTag.className = `intent-tag type-${result.intent_type}`;
+      intentTag.textContent = `${result.intent_type} / ${result.action || result.intent_type}`;
+    }
+
+    // Remove pending state
+    msg.id = '';
+    msg.classList.add('completed');
+
+    messages.scrollTop = messages.scrollHeight;
+    document.getElementById('sendBtn').disabled = false;
+  }
+
+  function showError(taskId, error) {
+    const msg = document.getElementById('pending-msg');
+    if (msg) {
+      msg.innerHTML = `
+        <div class="avatar">&#10060;</div>
+        <div class="message-content" style="color: var(--error)">
+          &#9888; 处理失败: ${escapeHtml(error)}
+        </div>
+      `;
+      msg.id = '';
+    }
+    document.getElementById('sendBtn').disabled = false;
+  }
+
+  function handleSimpleResponse(data) {
+    // For HTTP fallback
+    const msg = document.getElementById('pending-msg') || createPendingMessage(data.message || '');
+    const textEl = document.getElementById('responseText');
+    const intentTag = document.getElementById('intentTag');
+
+    if (data.intent) {
+      intentTag.style.display = 'inline-flex';
+      intentTag.className = `intent-tag type-${data.intent.type || 'general'}`;
+      intentTag.textContent = `${data.intent.type} / ${data.intent.action}`;
+    }
+    if (data.response) {
+      textEl.textContent = data.response;
+    }
+    if (msg.id === 'pending-msg') msg.id = '';
+  }
+
+  // ===== UI Helpers =====
+  function addMessage(role, text) {
+    const messages = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = `message ${role}`;
+    div.innerHTML = `
+      <div class="avatar">${role === 'user' ? '&#128100;' : '&#129504;'}</div>
+      <div class="message-content">${escapeHtml(text)}</div>
+    `;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function sendHint(text) {
+    document.getElementById('inputBox').value = text;
+    sendMessage();
+  }
+
+  function handleKeyDown(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  function clearChat() {
+    document.getElementById('messages').innerHTML = `
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">&#129504;</div>
+        <div class="welcome-title">Axis AI Coding Agent</div>
+        <div class="welcome-sub">对话已清空</div>
+      </div>
+    `;
+  }
+
+  function clearMemory() {
+    addMessage('assistant', '记忆清空功能（后续实现）');
+  }
+
+  // ===== Init =====
+  connect();
+  document.getElementById('inputBox').focus();
+</script>
+</body>
+</html>
